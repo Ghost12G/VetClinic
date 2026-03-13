@@ -6,6 +6,12 @@
 /out-tsc
 /bazel-out
 
+# Carpeta de Angular cache
+.angular/
+
+# Archivos del editor (opcionales pero recomendados)
+.vscode/
+
 # Node
 /node_modules
 npm-debug.log

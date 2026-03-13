@@ -1,0 +1,132 @@
+<div class="min-vh-100 bg-light">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-dark bg-dark px-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/dashboard">
+      <i class="bi bi-heart-pulse-fill text-primary"></i>
+      <span class="fw-bold">VetClinic</span>
+    </a>
+    <div class="d-flex gap-3 ms-auto">
+      <a routerLink="/dashboard" class="nav-link text-white">Panel</a>
+      <a routerLink="/mascotas" class="nav-link text-primary fw-semibold">Mascotas</a>
+      <a routerLink="/citas" class="nav-link text-white">Citas</a>
+    </div>
+  </nav>
+
+  <div class="container py-4" style="max-width: 900px;">
+
+    <!-- Volver -->
+    <button (click)="volver()" class="btn btn-outline-secondary btn-sm mb-3">
+      <i class="bi bi-arrow-left me-1"></i> Volver
+    </button>
+
+    <!-- No encontrado -->
+    <div *ngIf="!mascota" class="text-center py-5">
+      <i class="bi bi-search fs-1 text-muted"></i>
+      <p class="text-muted mt-2">Mascota no encontrada</p>
+    </div>
+
+    <div *ngIf="mascota">
+
+      <!-- Info mascota -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center gap-4">
+            <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center"
+              style="width:80px; height:80px; font-size:2.5rem;">
+              {{ getEspecieIcon(mascota.especie) }}
+            </div>
+            <div>
+              <h3 class="fw-bold mb-1">{{ mascota.nombre }}</h3>
+              <p class="text-muted mb-1">{{ mascota.raza }} · {{ mascota.sexo }} · {{ mascota.edad }} años</p>
+              <p class="text-muted small mb-0">
+                <i class="bi bi-person me-1"></i>{{ mascota.dueno.nombre }}
+                <span class="mx-2">·</span>
+                <i class="bi bi-telephone me-1"></i>{{ mascota.dueno.telefono }}
+              </p>
+            </div>
+            <div class="ms-auto d-flex gap-2">
+              <div class="text-center px-3 border-end">
+                <p class="fw-bold fs-5 mb-0">{{ mascota.peso }}</p>
+                <p class="text-muted small mb-0">kg</p>
+              </div>
+              <div class="text-center px-3 border-end">
+                <p class="fw-bold fs-5 mb-0">{{ mascota.edad }}</p>
+                <p class="text-muted small mb-0">años</p>
+              </div>
+              <div class="text-center px-3">
+                <p class="fw-bold fs-5 mb-0 text-danger">{{ mascota.alergias || 'N/A' }}</p>
+                <p class="text-muted small mb-0">alergias</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Historial -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+          <h5 class="fw-bold mb-0">
+            <i class="bi bi-clock-history text-primary me-2"></i>
+            Historial de Visitas
+          </h5>
+          <span class="badge bg-primary">{{ historiales.length }} registros</span>
+        </div>
+        <div class="card-body">
+
+          <!-- Sin historial -->
+          <div *ngIf="historiales.length === 0" class="text-center py-5">
+            <i class="bi bi-clipboard-x fs-1 text-muted"></i>
+            <p class="text-muted mt-2">No hay registros médicos</p>
+          </div>
+
+          <!-- Lista historial -->
+          <div class="d-flex flex-column gap-3">
+            <div *ngFor="let h of historiales"
+              class="border rounded p-4 bg-white hover-shadow">
+              <div class="d-flex justify-content-between align-items-start gap-3">
+                <div class="d-flex gap-3 flex-grow-1">
+                  <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center shrink-0"
+                    style="width:44px; height:44px; min-width:44px;">
+                    <i [class]="'bi ' + getIconoHistorial(h.titulo) + ' text-primary'"></i>
+                  </div>
+                  <div class="flex-grow-1">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                      <h6 class="fw-bold mb-0">{{ h.titulo }}</h6>
+                      <span [class]="getBadgeEstado(h.estado)">{{ h.estado }}</span>
+                    </div>
+                    <p class="text-muted small mb-1">
+                      <i class="bi bi-calendar me-1"></i>{{ h.fecha | formatoFecha:'corto' }}
+                      <span class="mx-2">·</span>
+                      <i class="bi bi-person me-1"></i>{{ h.veterinario }}
+                    </p>
+                    <p class="text-muted small mb-0">
+                      <strong>Diagnóstico:</strong> {{ h.diagnostico }}
+                    </p>
+                    <div *ngIf="h.medicamentos && h.medicamentos.length > 0" class="mt-2">
+                      <span class="badge bg-info text-dark">
+                        <i class="bi bi-capsule me-1"></i>
+                        {{ h.medicamentos.length }} medicamento(s)
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="d-flex gap-2 shrink-0">
+                  <button (click)="verDetalle(h.id)"
+                    class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                  <button (click)="eliminarHistorial(h.id)"
+                    class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

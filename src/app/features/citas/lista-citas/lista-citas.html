@@ -1,0 +1,129 @@
+<div class="min-vh-100 bg-light">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-dark bg-dark px-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/dashboard">
+      <i class="bi bi-heart-pulse-fill text-primary"></i>
+      <span class="fw-bold">VetClinic</span>
+    </a>
+    <div class="d-flex gap-3 ms-auto">
+      <a routerLink="/dashboard" class="nav-link text-white">Panel</a>
+      <a routerLink="/mascotas" class="nav-link text-white">Mascotas</a>
+      <a routerLink="/citas/lista" class="nav-link text-primary fw-semibold">Citas</a>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Lista de Citas</h2>
+        <p class="text-muted mb-0">{{ fechaHoy | formatoFecha:'completo' }}</p>
+      </div>
+      <button (click)="nuevaCita()" class="btn btn-primary d-flex align-items-center gap-2">
+        <i class="bi bi-plus-lg"></i> Nueva Cita
+      </button>
+    </div>
+
+    <!-- Búsqueda -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body py-3">
+        <div class="input-group">
+          <span class="input-group-text bg-white">
+            <i class="bi bi-search text-muted"></i>
+          </span>
+          <input type="text" (input)="buscar($event)"
+            class="form-control border-start-0"
+            placeholder="Buscar por mascota, dueño o veterinario..."/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cards de citas -->
+    <div class="d-flex flex-column gap-3">
+      <div *ngFor="let cita of citasFiltradas"
+        [appResaltarCita]="cita.estado"
+        class="card border-0 shadow-sm"
+        [class.opacity-50]="cita.estado === 'cancelada'">
+
+        <!-- Header card -->
+        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-warning bg-opacity-25 d-flex align-items-center justify-content-center"
+              style="width:42px; height:42px;">
+              <i class="bi bi-heart-pulse text-warning"></i>
+            </div>
+            <div>
+              <p class="fw-bold mb-0">{{ cita.mascotaNombre }}</p>
+              <p class="text-muted small mb-0">{{ cita.duenNombre }} · {{ cita.veterinario }}</p>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="text-muted small">{{ cita.hora }}</span>
+            <span *ngIf="cita.costo" class="badge bg-primary">
+              S/. {{ cita.costo }}
+              <span *ngIf="cita.pagoRealizado"> ✓</span>
+            </span>
+            <span [class]="getEstadoClass(cita.estado)">
+              {{ cita.estado | estadoCita }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Body card -->
+        <div class="card-body">
+          <p class="text-muted small mb-3">
+            <i class="bi bi-clipboard me-1"></i>{{ cita.motivo }}
+          </p>
+
+          <!-- Stepper -->
+          <div *ngIf="cita.estado !== 'cancelada'" class="d-flex align-items-center gap-0 mb-3">
+            <div *ngFor="let paso of pasosProceso; let i = index"
+              class="d-flex align-items-center">
+              <div class="d-flex flex-column align-items-center">
+                <div class="rounded-circle d-flex align-items-center justify-content-center"
+                  style="width:36px; height:36px;"
+                  [class.bg-primary]="getPasoIndex(cita.estadoProceso || 'en_espera') === i"
+                  [class.bg-success]="getPasoIndex(cita.estadoProceso || 'en_espera') > i"
+                  [class.bg-light]="getPasoIndex(cita.estadoProceso || 'en_espera') < i"
+                  [class.border]="getPasoIndex(cita.estadoProceso || 'en_espera') < i">
+                  <i [class]="'bi ' + paso.icono"
+                    [class.text-white]="getPasoIndex(cita.estadoProceso || 'en_espera') >= i"
+                    [class.text-muted]="getPasoIndex(cita.estadoProceso || 'en_espera') < i"
+                    style="font-size:14px;"></i>
+                </div>
+                <span class="text-muted d-none d-md-block mt-1" style="font-size:10px;">{{ paso.label }}</span>
+              </div>
+              <div *ngIf="i < pasosProceso.length - 1"
+                class="mb-3"
+                style="height:2px; width:40px;"
+                [class.bg-success]="getPasoIndex(cita.estadoProceso || 'en_espera') > i"
+                [class.bg-light]="getPasoIndex(cita.estadoProceso || 'en_espera') <= i">
+              </div>
+            </div>
+          </div>
+
+          <!-- Acciones -->
+          <div class="d-flex gap-2 justify-content-end">
+            <button *ngIf="esProcesoPendiente(cita)"
+              (click)="avanzarProceso(cita.id)"
+              class="btn btn-sm btn-primary d-flex align-items-center gap-1">
+              <i class="bi bi-arrow-right-circle"></i>
+              {{ getSiguientePaso(cita) }}
+            </button>
+            <button *ngIf="cita.estado !== 'cancelada' && cita.estadoProceso !== 'completada'"
+              (click)="cancelarCita(cita.id)"
+              class="btn btn-sm btn-outline-warning">
+              <i class="bi bi-x-circle me-1"></i>Cancelar
+            </button>
+            <button (click)="eliminarCita(cita.id)"
+              class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

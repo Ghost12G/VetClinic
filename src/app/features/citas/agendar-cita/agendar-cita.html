@@ -1,0 +1,151 @@
+<div class="min-vh-100 bg-light">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-dark bg-dark px-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/dashboard">
+      <i class="bi bi-heart-pulse-fill text-primary"></i>
+      <span class="fw-bold">VetClinic</span>
+    </a>
+    <div class="d-flex gap-3 ms-auto">
+      <a routerLink="/dashboard" class="nav-link text-white">Panel</a>
+      <a routerLink="/mascotas" class="nav-link text-white">Mascotas</a>
+      <a routerLink="/citas" class="nav-link text-primary fw-semibold">Citas</a>
+    </div>
+  </nav>
+
+  <div class="container py-4" style="max-width: 800px;">
+
+    <!-- Éxito -->
+    <div *ngIf="guardado" class="alert alert-success d-flex align-items-center gap-2">
+      <i class="bi bi-check-circle-fill"></i>
+      ¡Cita agendada exitosamente! Redirigiendo...
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h4 class="fw-bold mb-0">
+          <i class="bi bi-calendar-plus text-primary me-2"></i>
+          Agendar Nueva Cita
+        </h4>
+      </div>
+      <div class="card-body p-4">
+        <form [formGroup]="agendarForm" (ngSubmit)="onSubmit()">
+
+          <!-- Mascota y Veterinario -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Mascota <span class="text-danger">*</span></label>
+              <select formControlName="mascotaId" class="form-select"
+                [class.is-invalid]="mascotaId?.invalid && mascotaId?.touched">
+                <option value="">Seleccione una mascota</option>
+                <option *ngFor="let m of mascotas" [value]="m.id">
+                  {{ m.nombre }} — {{ m.dueno.nombre }}
+                </option>
+              </select>
+              <div class="invalid-feedback">Seleccione una mascota</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Veterinario <span class="text-danger">*</span></label>
+              <select formControlName="veterinario" class="form-select"
+                [class.is-invalid]="veterinario?.invalid && veterinario?.touched">
+                <option value="">Seleccione un veterinario</option>
+                <option *ngFor="let v of veterinarios" [value]="v">{{ v }}</option>
+              </select>
+              <div class="invalid-feedback">Seleccione un veterinario</div>
+            </div>
+          </div>
+
+          <!-- Servicio -->
+          <div class="mb-4">
+            <label class="form-label fw-medium">Tipo de Servicio <span class="text-danger">*</span></label>
+            <div class="row g-2">
+              <div *ngFor="let s of servicios" class="col-6 col-md-4">
+                <div class="card border cursor-pointer h-100"
+                  [class.border-primary]="agendarForm.value.servicio === s.nombre"
+                  [class.bg-primary]="agendarForm.value.servicio === s.nombre"
+                  [class.text-white]="agendarForm.value.servicio === s.nombre"
+                  (click)="agendarForm.patchValue({ servicio: s.nombre })"
+                  style="cursor:pointer;">
+                  <div class="card-body py-2 px-3 text-center">
+                    <p class="fw-semibold mb-0 small">{{ s.nombre }}</p>
+                    <p class="mb-0 small">S/. {{ s.costo }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Costo y pago -->
+          <div *ngIf="costoServicio > 0" class="alert alert-info d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <i class="bi bi-cash-coin me-2"></i>
+              <strong>Costo del servicio: S/. {{ costoServicio }}</strong>
+            </div>
+            <div class="form-check mb-0">
+              <input formControlName="pagoRealizado" class="form-check-input"
+                type="checkbox" id="pago"/>
+              <label class="form-check-label fw-medium" for="pago">
+                Pago realizado
+              </label>
+            </div>
+          </div>
+
+          <!-- Fecha y Hora -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Fecha <span class="text-danger">*</span></label>
+              <input formControlName="fecha" type="date" class="form-control"
+                [class.is-invalid]="fecha?.invalid && fecha?.touched"/>
+              <div class="invalid-feedback">Seleccione una fecha</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Hora <span class="text-danger">*</span></label>
+              <div class="row g-2">
+                <div *ngFor="let h of horasDisponibles" class="col-6">
+                  <button type="button"
+                    class="btn btn-sm w-100"
+                    [class.btn-primary]="agendarForm.value.hora === h"
+                    [class.btn-outline-secondary]="agendarForm.value.hora !== h"
+                    (click)="agendarForm.patchValue({ hora: h }); verificarConflicto()">
+                    {{ h }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Advertencia conflicto -->
+          <div *ngIf="conflictoHorario" class="alert alert-warning d-flex align-items-center gap-2 mb-4">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div>
+              <strong>Horario no disponible</strong>
+              <p class="mb-0 small">El veterinario ya tiene una cita en ese horario. Elige otro horario o veterinario.</p>
+            </div>
+          </div>
+
+          <!-- Motivo -->
+          <div class="mb-4">
+            <label class="form-label fw-medium">Notas adicionales</label>
+            <textarea formControlName="motivo" class="form-control" rows="3"
+              placeholder="Síntomas, observaciones especiales..."></textarea>
+          </div>
+
+          <!-- Botones -->
+          <div class="d-flex justify-content-end gap-3 pt-3 border-top">
+            <button type="button" (click)="cancelar()"
+              class="btn btn-outline-secondary px-4">Cancelar</button>
+            <button type="submit"
+              class="btn px-4"
+              [class.btn-primary]="!conflictoHorario"
+              [class.btn-secondary]="conflictoHorario"
+              [disabled]="conflictoHorario">
+              <i class="bi bi-calendar-check me-2"></i>
+              {{ conflictoHorario ? 'Horario no disponible' : 'Confirmar Cita' }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

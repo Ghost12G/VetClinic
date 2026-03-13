@@ -1,0 +1,75 @@
+<div class="min-vh-100 d-flex align-items-center justify-content-center bg-light">
+  <div class="card shadow-sm border-0 p-4" style="width: 100%; max-width: 420px;">
+
+    <!-- Logo -->
+    <div class="text-center mb-4">
+      <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+        style="width: 64px; height: 64px;">
+        <i class="bi bi-heart-pulse-fill text-white fs-4"></i>
+      </div>
+      <h2 class="fw-bold text-dark mb-1">VetClinic</h2>
+      <p class="text-muted small">Ingresa a tu cuenta para continuar</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="errorMensaje" class="alert alert-danger d-flex align-items-center gap-2 py-2" role="alert">
+      <i class="bi bi-exclamation-circle-fill"></i>
+      <span>{{ errorMensaje }}</span>
+    </div>
+
+    <!-- Formulario -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+      <!-- Email -->
+      <div class="mb-3">
+        <label class="form-label fw-medium">Correo electrónico</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white">
+            <i class="bi bi-envelope text-muted"></i>
+          </span>
+          <input formControlName="email" type="email"
+            class="form-control"
+            [class.is-invalid]="email?.invalid && email?.touched"
+            placeholder="admin@vetclinic.com"/>
+          <div class="invalid-feedback">Ingresa un correo válido</div>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="mb-4">
+        <label class="form-label fw-medium">Contraseña</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white">
+            <i class="bi bi-lock text-muted"></i>
+          </span>
+          <input formControlName="password"
+            [type]="mostrarPassword ? 'text' : 'password'"
+            class="form-control"
+            [class.is-invalid]="password?.invalid && password?.touched"
+            placeholder="••••••"/>
+          <button class="btn btn-outline-secondary" type="button" (click)="togglePassword()">
+            <i [class]="mostrarPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+          </button>
+          <div class="invalid-feedback">Mínimo 6 caracteres</div>
+        </div>
+      </div>
+
+      <!-- Botón -->
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+        <i class="bi bi-box-arrow-in-right me-2"></i>
+        Iniciar Sesión
+      </button>
+
+    </form>
+
+    <!-- Credenciales de prueba -->
+    <div class="mt-4 p-3 bg-light rounded border">
+      <p class="text-muted small fw-semibold mb-2">
+        <i class="bi bi-info-circle me-1"></i>Credenciales de prueba:
+      </p>
+      <p class="small mb-1">📧 admin&#64;vetclinic.com</p>
+      <p class="small mb-0">🔑 123456</p>
+    </div>
+
+  </div>
+</div>

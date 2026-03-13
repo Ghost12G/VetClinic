@@ -1,0 +1,152 @@
+<div class="min-vh-100 bg-light">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-dark bg-dark px-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/dashboard">
+      <i class="bi bi-heart-pulse-fill text-primary"></i>
+      <span class="fw-bold">VetClinic</span>
+    </a>
+    <div class="d-flex gap-3 ms-auto">
+      <a routerLink="/dashboard" class="nav-link text-white">Panel</a>
+      <a routerLink="/mascotas" class="nav-link text-primary fw-semibold">Mascotas</a>
+      <a routerLink="/citas" class="nav-link text-white">Citas</a>
+    </div>
+  </nav>
+
+  <div class="container py-4" style="max-width: 860px;">
+
+    <!-- Alerta éxito -->
+    <div *ngIf="guardado" class="alert alert-success d-flex align-items-center gap-2">
+      <i class="bi bi-check-circle-fill"></i>
+      ¡Mascota registrada exitosamente! Redirigiendo...
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 border-bottom">
+        <h4 class="fw-bold mb-0">
+          <i class="bi bi-plus-circle text-primary me-2"></i>
+          Registro de Paciente
+        </h4>
+        <p class="text-muted small mb-0 mt-1">Complete la información del dueño y la mascota</p>
+      </div>
+      <div class="card-body p-4">
+        <form [formGroup]="registroForm" (ngSubmit)="onSubmit()">
+
+          <!-- Datos del Dueño -->
+          <h5 class="fw-semibold mb-3 d-flex align-items-center gap-2">
+            <i class="bi bi-person-fill text-primary"></i> Datos del Dueño
+          </h5>
+          <div class="row g-3 mb-4">
+            <div class="col-md-12">
+              <label class="form-label fw-medium">Nombre completo <span class="text-danger">*</span></label>
+              <input formControlName="duenNombre" type="text"
+                class="form-control" placeholder="Ej. Juan Pérez"
+                [class.is-invalid]="duenNombre?.invalid && duenNombre?.touched"/>
+              <div class="invalid-feedback">El nombre es requerido</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Teléfono <span class="text-danger">*</span></label>
+              <input formControlName="duenTelefono" type="tel"
+                class="form-control" placeholder="Ej. 555-1234"
+                [class.is-invalid]="duenTelefono?.invalid && duenTelefono?.touched"/>
+              <div class="invalid-feedback">El teléfono es requerido</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Correo electrónico <span class="text-danger">*</span></label>
+              <input formControlName="duenEmail" type="email"
+                class="form-control" placeholder="Ej. juan@email.com"
+                [class.is-invalid]="duenEmail?.invalid && duenEmail?.touched"/>
+              <div class="invalid-feedback">Ingresa un correo válido</div>
+            </div>
+          </div>
+
+          <hr class="my-4"/>
+
+          <!-- Datos de la Mascota -->
+          <h5 class="fw-semibold mb-3 d-flex align-items-center gap-2">
+            <i class="bi bi-heart-pulse text-primary"></i> Datos de la Mascota
+          </h5>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Nombre <span class="text-danger">*</span></label>
+              <input formControlName="nombre" type="text"
+                class="form-control" placeholder="Ej. Firulais"
+                [class.is-invalid]="nombre?.invalid && nombre?.touched"/>
+              <div class="invalid-feedback">El nombre es requerido</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Especie <span class="text-danger">*</span></label>
+              <select formControlName="especie" class="form-select"
+                [class.is-invalid]="especie?.invalid && especie?.touched">
+                <option value="">Seleccione...</option>
+                <option value="perro">🐕 Perro</option>
+                <option value="gato">🐈 Gato</option>
+                <option value="ave">🦜 Ave</option>
+                <option value="roedor">🐹 Roedor</option>
+                <option value="reptil">🦎 Reptil</option>
+                <option value="otro">🐾 Otro</option>
+              </select>
+              <div class="invalid-feedback">Seleccione una especie</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Raza</label>
+              <input formControlName="raza" type="text"
+                class="form-control" placeholder="Ej. Golden Retriever"/>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-medium">Edad (años) <span class="text-danger">*</span></label>
+              <input formControlName="edad" type="number" min="0"
+                class="form-control"
+                [class.is-invalid]="edad?.invalid && edad?.touched"/>
+              <div class="invalid-feedback">Ingresa la edad</div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-medium">Peso (kg) <span class="text-danger">*</span></label>
+              <input formControlName="peso" type="number" min="0" step="0.1"
+                class="form-control"
+                [class.is-invalid]="peso?.invalid && peso?.touched"/>
+              <div class="invalid-feedback">Ingresa el peso</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Sexo <span class="text-danger">*</span></label>
+              <div class="d-flex gap-4 mt-2">
+                <div class="form-check">
+                  <input formControlName="sexo" class="form-check-input"
+                    type="radio" value="macho" id="macho"/>
+                  <label class="form-check-label" for="macho">Macho</label>
+                </div>
+                <div class="form-check">
+                  <input formControlName="sexo" class="form-check-input"
+                    type="radio" value="hembra" id="hembra"/>
+                  <label class="form-check-label" for="hembra">Hembra</label>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Microchip</label>
+              <input formControlName="microchip" type="text"
+                class="form-control" placeholder="Número de microchip"/>
+            </div>
+            <div class="col-md-12">
+              <label class="form-label fw-medium">Alergias conocidas</label>
+              <input formControlName="alergias" type="text"
+                class="form-control" placeholder="Ej. Pollo, Penicilina"/>
+            </div>
+          </div>
+
+          <!-- Botones -->
+          <div class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top">
+            <button type="button" (click)="cancelar()"
+              class="btn btn-outline-secondary px-4">
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn-primary px-4">
+              <i class="bi bi-save me-2"></i>Guardar Mascota
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
